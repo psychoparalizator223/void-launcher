@@ -9,6 +9,7 @@
           <Button Content="◈   Overview" HorizontalContentAlignment="Left" Background="#202B22" BorderBrush="#4B5D42" Margin="0,0,0,8"/>
           <Button Content="▤   Mod Manager" HorizontalContentAlignment="Left" Click="OpenModManager_Click" Margin="0,0,0,8"/>
           <Button Content="⌁   Diagnostics" HorizontalContentAlignment="Left" Click="Diagnostics_Click" Margin="0,0,0,8"/>
+          <Button Content="▦   Game Profiles" HorizontalContentAlignment="Left" Click="Profiles_Click" Margin="0,0,0,8"/>
         </StackPanel>
         <StackPanel DockPanel.Dock="Bottom"><TextBlock Text="BUILD 0.1.0 · PREVIEW" Foreground="#748078" FontSize="9"/><TextBlock Text="FABRIC 1.21.1" Foreground="#C8F169" FontSize="9" Margin="0,6,0,0"/></StackPanel>
       </DockPanel>
