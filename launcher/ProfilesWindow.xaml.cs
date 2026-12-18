@@ -166,6 +166,23 @@ public partial class ProfilesWindow : Window
         catch (Exception ex) { StatusText.Text = $"Не удалось применить профиль: {ex.Message}. Backup сохранён в %AppData%\\VOID\\Launcher\\Backups."; }
     }
 
+    private void InstallFabric_Click(object sender, RoutedEventArgs e)
+    {
+        if (ProfilesGrid.SelectedItem is not GameProfile profile)
+        {
+            StatusText.Text = "Сначала выбери профиль для установки Fabric.";
+            return;
+        }
+
+        var installer = new FabricInstallerWindow(profile, (_, _) =>
+        {
+            SaveProfiles();
+            StatusText.Text = $"Fabric установлен для Minecraft {profile.GameVersion}. Теперь нажми ADD TO MINECRAFT.";
+        }) { Owner = this };
+        installer.ShowDialog();
+        ProfilesGrid.Items.Refresh();
+    }
+
     private void Register_Click(object sender, RoutedEventArgs e)
     {
         if (ProfilesGrid.SelectedItem is not GameProfile profile) { StatusText.Text = "Сначала выбери профиль."; return; }
