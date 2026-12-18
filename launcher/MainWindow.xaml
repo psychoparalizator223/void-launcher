@@ -7,6 +7,7 @@
           <StackPanel Orientation="Horizontal" Margin="0,4,0,42"><Border Width="32" Height="32" BorderBrush="#C8F169" BorderThickness="1" Margin="0,0,11,0"><TextBlock Text="V" Foreground="#C8F169" FontSize="20" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border><StackPanel VerticalAlignment="Center"><TextBlock Text="VOID" FontWeight="Bold" FontSize="14"/><TextBlock Text="LAUNCHER" FontSize="9" Foreground="#89958B"/></StackPanel></StackPanel>
           <TextBlock Text="WORKSPACE" Foreground="#738078" FontSize="9" Margin="0,0,0,14"/>
           <Button Content="◈   Overview" HorizontalContentAlignment="Left" Background="#202B22" BorderBrush="#4B5D42" Margin="0,0,0,8"/>
+          <Button Content="♙   VOID Account" HorizontalContentAlignment="Left" Click="Account_Click" Margin="0,0,0,8"/>
           <Button Content="▤   Mod Manager" HorizontalContentAlignment="Left" Click="OpenModManager_Click" Margin="0,0,0,8"/>
           <Button Content="⌁   Diagnostics" HorizontalContentAlignment="Left" Click="Diagnostics_Click" Margin="0,0,0,8"/>
           <Button Content="▦   Game Profiles" HorizontalContentAlignment="Left" Click="Profiles_Click" Margin="0,0,0,8"/>
