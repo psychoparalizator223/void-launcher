@@ -1,0 +1,18 @@
+<Application x:Class="VOID.Launcher.App" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" StartupUri="MainWindow.xaml">
+  <Application.Resources>
+    <SolidColorBrush x:Key="BackgroundBrush" Color="#0B0E0D"/>
+    <SolidColorBrush x:Key="PanelBrush" Color="#121816"/>
+    <SolidColorBrush x:Key="LineBrush" Color="#29332D"/>
+    <SolidColorBrush x:Key="AccentBrush" Color="#C8F169"/>
+    <SolidColorBrush x:Key="TextBrush" Color="#E9EEE9"/>
+    <SolidColorBrush x:Key="MutedBrush" Color="#929D94"/>
+    <Style TargetType="Button">
+      <Setter Property="Foreground" Value="#E9EEE9"/><Setter Property="Background" Value="#1B241E"/>
+      <Setter Property="BorderBrush" Value="#39463B"/><Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="Padding" Value="16,10"/><Setter Property="FontSize" Value="12"/>
+      <Setter Property="Cursor" Value="Hand"/><Setter Property="Template">
+        <Setter.Value><ControlTemplate TargetType="Button"><Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" Padding="{TemplateBinding Padding}"><ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/></Border></ControlTemplate></Setter.Value>
+      </Setter>
+    </Style>
+  </Application.Resources>
+</Application>
