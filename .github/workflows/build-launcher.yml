@@ -1,0 +1,30 @@
+name: Build Windows launcher
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'launcher/**'
+      - '.github/workflows/build-launcher.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: Restore
+        run: dotnet restore launcher/VOID.Launcher.csproj
+      - name: Build
+        run: dotnet publish launcher/VOID.Launcher.csproj -c Release -r win-x64 --self-contained false -o publish
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: VOID-Launcher-win-x64
+          path: publish/
+          if-no-files-found: error
+          retention-days: 14
