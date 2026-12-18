@@ -12,7 +12,18 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+        Loaded += MainWindow_Loaded;
         RefreshStatus();
+    }
+
+    private async void MainWindow_Loaded(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            await VoidAuthService.Instance.InitializeAsync();
+            StatusText.Text = VoidAuthService.Instance.IsPremium ? "VOID Premium verified · Server entitlement active." : "VOID Free · Sign in to verify your membership.";
+        }
+        catch (Exception ex) { StatusText.Text = "Account check unavailable: " + ex.Message; }
     }
 
     private void RefreshStatus()
