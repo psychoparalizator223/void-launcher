@@ -104,6 +104,8 @@ public partial class ProfilesWindow : Window
         { StatusText.Text = "Имя должно содержать от 2 до 32 допустимых символов."; return; }
         if (_profiles.Any(p => p.Name.Equals(name, StringComparison.OrdinalIgnoreCase)))
         { StatusText.Text = "Профиль с таким именем уже существует."; return; }
+        if (!VoidAuthService.Instance.IsPremium && _profiles.Count >= 1)
+        { StatusText.Text = "В Free доступен один игровой профиль. Войди в Premium-аккаунт, чтобы создавать дополнительные профили."; return; }
         var profile = new GameProfile { Name = name };
         EnsureProfileDirectory(profile);
         _profiles.Add(profile);
