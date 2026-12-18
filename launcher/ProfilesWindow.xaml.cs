@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using System.IO;
 using System.Text;
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using System.Windows;
 using System.Diagnostics;
 
@@ -46,6 +47,9 @@ public partial class ProfilesWindow : Window
         Directory.CreateDirectory(root);
         Directory.CreateDirectory(ProfileMods(profile));
         Directory.CreateDirectory(Path.Combine(root, "config"));
+        Directory.CreateDirectory(Path.Combine(root, "resourcepacks"));
+        Directory.CreateDirectory(Path.Combine(root, "shaderpacks"));
+        Directory.CreateDirectory(Path.Combine(root, "saves"));
         profile.GameDirectory = root;
     }
 
@@ -160,6 +164,66 @@ public partial class ProfilesWindow : Window
             StatusText.Text = $"Профиль применён в отдельную папку. Backup: {Path.GetFileName(rollback)}.";
         }
         catch (Exception ex) { StatusText.Text = $"Не удалось применить профиль: {ex.Message}. Backup сохранён в %AppData%\\VOID\\Launcher\\Backups."; }
+    }
+
+    private void Register_Click(object sender, RoutedEventArgs e)
+    {
+        if (ProfilesGrid.SelectedItem is not GameProfile profile) { StatusText.Text = "Сначала выбери профиль."; return; }
+        var versions = Path.Combine(_minecraft, "versions");
+        var fabricFolder = Directory.Exists(versions)
+            ? Directory.GetDirectories(versions, $"fabric-loader-*-{profile.GameVersion}")
+                .OrderByDescending(Directory.GetLastWriteTimeUtc).FirstOrDefault()
+            : null;
+        if (fabricFolder is null)
+        {
+            StatusText.Text = $"Fabric для Minecraft {profile.GameVersion} не найден. Установи Fabric через официальный установщик.";
+            return;
+        }
+
+        var launcherProfiles = Path.Combine(_minecraft, "launcher_profiles.json");
+        if (!File.Exists(launcherProfiles))
+        {
+            StatusText.Text = "Не найден launcher_profiles.json. Один раз запусти официальный Minecraft Launcher и повтори.";
+            return;
+        }
+
+        try
+        {
+            EnsureProfileDirectory(profile);
+            var root = JsonNode.Parse(File.ReadAllText(launcherProfiles)) as JsonObject;
+            if (root is null) throw new InvalidDataException("Некорректный JSON launcher_profiles.json.");
+            if (root["profiles"] is not JsonObject profiles)
+            {
+                profiles = new JsonObject();
+                root["profiles"] = profiles;
+            }
+
+            var versionId = Path.GetFileName(fabricFolder);
+            var id = "void-" + ProfileKey(profile.Name).ToLowerInvariant();
+            var backup = launcherProfiles + ".void-backup-" + DateTime.Now.ToString("yyyyMMdd-HHmmss");
+            File.Copy(launcherProfiles, backup, false);
+
+            profiles[id] = new JsonObject
+            {
+                ["name"] = "VOID - " + profile.Name,
+                ["type"] = "custom",
+                ["created"] = DateTime.UtcNow.ToString("yyyy-MM-dd'T'HH:mm:ss.fff'Z'"),
+                ["lastUsed"] = DateTime.UtcNow.ToString("yyyy-MM-dd'T'HH:mm:ss.fff'Z'"),
+                ["lastVersionId"] = versionId,
+                ["gameDir"] = ProfileRoot(profile),
+                ["javaArgs"] = "-Xmx2G",
+                ["icon"] = "Furnace"
+            };
+
+            var temp = launcherProfiles + ".void.tmp";
+            File.WriteAllText(temp, root.ToJsonString(new JsonSerializerOptions { WriteIndented = true }));
+            File.Move(temp, launcherProfiles, true);
+            StatusText.Text = $"Установка «VOID - {profile.Name}» добавлена в официальный лаунчер. Backup: {Path.GetFileName(backup)}. Выбери её в списке установок.";
+        }
+        catch (Exception ex)
+        {
+            StatusText.Text = "Не удалось зарегистрировать установку: " + ex.Message;
+        }
     }
 
     private void OpenDirectory_Click(object sender, RoutedEventArgs e)
