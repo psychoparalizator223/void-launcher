@@ -30,17 +30,10 @@ public sealed class VoidAuthService
     public async Task InitializeAsync()
     {
         if (!File.Exists(SessionFile)) return;
-        try
-        {
-            var encrypted = await File.ReadAllBytesAsync(SessionFile);
-            var refreshToken = Encoding.UTF8.GetString(ProtectedData.Unprotect(encrypted, Entropy, DataProtectionScope.CurrentUser));
-            await RefreshSessionAsync(refreshToken);
-            await RefreshEntitlementAsync();
-        }
-        catch
-        {
-            ClearLocalSession();
-        }
+        var encrypted = await File.ReadAllBytesAsync(SessionFile);
+        var refreshToken = Encoding.UTF8.GetString(ProtectedData.Unprotect(encrypted, Entropy, DataProtectionScope.CurrentUser));
+        await RefreshSessionAsync(refreshToken);
+        await RefreshEntitlementAsync();
     }
 
     public async Task SignInAsync(string email, string password)
