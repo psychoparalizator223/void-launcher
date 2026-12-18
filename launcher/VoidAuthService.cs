@@ -18,6 +18,7 @@ public sealed class VoidAuthService
     private string? _accessToken;
     private string? _userId;
     private string? _email;
+    private string? _refreshToken;
 
     public static VoidAuthService Instance { get; } = new();
     public bool IsSignedIn => !string.IsNullOrWhiteSpace(_accessToken);
@@ -32,6 +33,7 @@ public sealed class VoidAuthService
         if (!File.Exists(SessionFile)) return;
         var encrypted = await File.ReadAllBytesAsync(SessionFile);
         var refreshToken = Encoding.UTF8.GetString(ProtectedData.Unprotect(encrypted, Entropy, DataProtectionScope.CurrentUser));
+        _refreshToken = refreshToken;
         await RefreshSessionAsync(refreshToken);
         await RefreshEntitlementAsync();
     }
@@ -52,6 +54,7 @@ public sealed class VoidAuthService
         _accessToken = token.AccessToken;
         _userId = token.User.Id;
         _email = token.User.Email ?? email;
+        _refreshToken = token.RefreshToken;
         await SaveRefreshTokenAsync(token.RefreshToken);
         await RefreshEntitlementAsync();
     }
@@ -67,10 +70,7 @@ public sealed class VoidAuthService
 
         var config = LoadConfig();
         var url = $"{config.Url}/rest/v1/subscriptions?select=plan,status,current_period_end&user_id=eq.{Uri.EscapeDataString(_userId)}";
-        using var request = new HttpRequestMessage(HttpMethod.Get, url);
-        request.Headers.Add("apikey", config.AnonKey);
-        request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", _accessToken);
-        using var response = await Http.SendAsync(request);
+        using var response = await SendSubscriptionRequestAsync(url, config.AnonKey, allowRefresh: true);
         var body = await response.Content.ReadAsStringAsync();
         if (!response.IsSuccessStatusCode)
             throw new InvalidOperationException(ReadApiError(body, "Could not verify subscription."));
@@ -81,6 +81,22 @@ public sealed class VoidAuthService
             (DateTimeOffset.TryParse(row.CurrentPeriodEnd, out var end) && end > DateTimeOffset.UtcNow);
         IsPremium = row?.Plan == "premium" && validStatus && periodValid;
         Plan = IsPremium ? "Premium" : "Free";
+    }
+
+    private async Task<HttpResponseMessage> SendSubscriptionRequestAsync(string url, string anonKey, bool allowRefresh)
+    {
+        using var request = new HttpRequestMessage(HttpMethod.Get, url);
+        request.Headers.Add("apikey", anonKey);
+        request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", _accessToken);
+        var response = await Http.SendAsync(request);
+        if (response.StatusCode == System.Net.HttpStatusCode.Unauthorized && allowRefresh &&
+            !string.IsNullOrWhiteSpace(_refreshToken))
+        {
+            response.Dispose();
+            await RefreshSessionAsync(_refreshToken);
+            return await SendSubscriptionRequestAsync(url, anonKey, allowRefresh: false);
+        }
+        return response;
     }
 
     public async Task SignOutAsync()
@@ -116,6 +132,7 @@ public sealed class VoidAuthService
         _accessToken = token.AccessToken;
         _userId = token.User.Id;
         _email = token.User.Email;
+        _refreshToken = token.RefreshToken;
         await SaveRefreshTokenAsync(token.RefreshToken);
     }
 
@@ -131,6 +148,7 @@ public sealed class VoidAuthService
         _accessToken = null;
         _userId = null;
         _email = null;
+        _refreshToken = null;
         IsPremium = false;
         Plan = "Free";
         try { if (File.Exists(SessionFile)) File.Delete(SessionFile); } catch { }
