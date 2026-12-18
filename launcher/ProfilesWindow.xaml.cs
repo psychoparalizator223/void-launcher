@@ -140,7 +140,7 @@ public partial class ProfilesWindow : Window
             foreach (var file in current.Where(p => p.EndsWith(".jar", StringComparison.OrdinalIgnoreCase)))
             {
                 var name = Path.GetFileName(file);
-                if (!desired.Contains(name) && !desired.Contains(name + ".disabled"))
+                if (!desired.Contains(name))
                 {
                     var disabled = file + ".disabled";
                     if (!File.Exists(disabled)) File.Move(file, disabled);
