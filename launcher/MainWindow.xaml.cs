@@ -38,6 +38,12 @@ public partial class MainWindow : Window
         diagnostics.ShowDialog();
     }
 
+    private void Profiles_Click(object sender, RoutedEventArgs e)
+    {
+        var profiles = new ProfilesWindow { Owner = this };
+        profiles.ShowDialog();
+    }
+
     private void OpenMods_Click(object sender, RoutedEventArgs e)
     {
         Directory.CreateDirectory(ModsPath);
