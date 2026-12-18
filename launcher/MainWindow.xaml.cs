@@ -36,7 +36,15 @@ public partial class MainWindow : Window
         StatusText.Text = fabric ? "Fabric 1.21.1 profile detected · Local files only." : "Fabric 1.21.1 profile not detected · Install Fabric to continue.";
     }
 
-    private void Account_Click(object sender, RoutedEventArgs e)\n    {\n        var account = new AccountWindow { Owner = this };\n        account.ShowDialog();\n        StatusText.Text = VoidAuthService.Instance.IsPremium ? "VOID Premium verified · Server entitlement active." : "VOID Free · Sign in to verify your membership.";\n    }\n\n    private void OpenModManager_Click(object sender, RoutedEventArgs e)
+    private void Account_Click(object sender, RoutedEventArgs e)
+    {
+        var account = new AccountWindow { Owner = this };
+        account.ShowDialog();
+        StatusText.Text = VoidAuthService.Instance.IsPremium
+            ? "VOID Premium verified · Server entitlement active."
+            : "VOID Free · Sign in to verify your membership.";
+    }
+\n    private void OpenModManager_Click(object sender, RoutedEventArgs e)
     {
         var manager = new ModManagerWindow { Owner = this };
         manager.ShowDialog();
