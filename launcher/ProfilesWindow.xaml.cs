@@ -147,8 +147,22 @@ public partial class ProfilesWindow : Window
                 }
             }
 
-            foreach (var name in profile.SnapshotFiles)
-                File.Copy(Path.Combine(source, name), Path.Combine(ModsPath, name), true);
+            try
+            {
+                foreach (var name in profile.SnapshotFiles)
+                    File.Copy(Path.Combine(source, name), Path.Combine(ModsPath, name), true);
+            }
+            catch
+            {
+                // Best-effort rollback: restore the pre-apply state from the backup.
+                foreach (var file in Directory.GetFiles(ModsPath)
+                    .Where(p => p.EndsWith(".jar", StringComparison.OrdinalIgnoreCase) ||
+                                p.EndsWith(".jar.disabled", StringComparison.OrdinalIgnoreCase)))
+                    File.Delete(file);
+                foreach (var file in Directory.GetFiles(rollback))
+                    File.Copy(file, Path.Combine(ModsPath, Path.GetFileName(file)), true);
+                throw;
+            }
 
             _active = profile.Name;
             MarkActive();
@@ -157,7 +171,7 @@ public partial class ProfilesWindow : Window
         }
         catch (Exception ex)
         {
-            StatusText.Text = $"Не удалось применить профиль: {ex.Message}. Резервная копия сохранена.";
+            StatusText.Text = $"Не удалось применить профиль: {ex.Message}. Проверь резервную копию в %AppData%\\VOID\\Launcher\\Backups.";
         }
     }
 
