@@ -60,7 +60,7 @@ public partial class MainWindow : Window
             return;
         }
 
-        Process.Start(new ProcessStartInfo("explorer.exe", "shell:AppsFolder\Microsoft.4297127D64EC6_8wekyb3d8bbwe!Minecraft") { UseShellExecute = true });
+        Process.Start(new ProcessStartInfo("explorer.exe", "shell:AppsFolder\\Microsoft.4297127D64EC6_8wekyb3d8bbwe!Minecraft") { UseShellExecute = true });
         StatusText.Text = "Requested the official Minecraft Launcher. If it did not open, start it from the Start menu.";
     }
 }
