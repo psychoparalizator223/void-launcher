@@ -34,9 +34,8 @@ public partial class MainWindow : Window
 
     private void Diagnostics_Click(object sender, RoutedEventArgs e)
     {
-        var exists = Directory.Exists(ModsPath);
-        var count = exists ? Directory.GetFiles(ModsPath, "*.jar").Length : 0;
-        MessageBox.Show($"Minecraft directory: {_minecraft}\nMods directory: {(exists ? "found" : "not found")}\nEnabled JAR files: {count}\n\nDetailed mod metadata diagnostics are being added.", "VOID Diagnostics", MessageBoxButton.OK, MessageBoxImage.Information);
+        var diagnostics = new DiagnosticsWindow { Owner = this };
+        diagnostics.ShowDialog();
     }
 
     private void OpenMods_Click(object sender, RoutedEventArgs e)
