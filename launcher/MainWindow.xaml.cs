@@ -44,7 +44,7 @@ public partial class MainWindow : Window
             ? "VOID Premium verified · Server entitlement active."
             : "VOID Free · Sign in to verify your membership.";
     }
-\n    private void OpenModManager_Click(object sender, RoutedEventArgs e)
+    private void OpenModManager_Click(object sender, RoutedEventArgs e)
     {
         var manager = new ModManagerWindow { Owner = this };
         manager.ShowDialog();
